@@ -1,201 +1,170 @@
-# 📚 Git Test - 일별 학습 내용 모음
+# AX 풀스택 포트폴리오
 
-이 저장소는 일별로 학습한 파이썬 프로그래밍 및 웹 서버 관련 실습 내용을 모아둔 곳입니다.
+공공데이터를 **수집 → 정제 → 정규화 → API → 화면**까지 연결하는 과정을 직접 설계하고 구현한 저장소입니다.
+2026년 11월 26일부터 진행한 풀스택 학습 실습과 개인·팀 프로젝트를 함께 담았습니다.
 
----
-
-## 📅 학습 일정 요약
-
-| 날짜 | 주제 | 주요 내용 | 폴더 |
-|------|------|----------|------|
-| **2026-11-26** | 파이썬 기초문법 & OOP 구조 | 던전 탈출 게임 (캡슐화, 상속, 오버라이딩, 다형성, 예외 처리) | [`20261126/`](./20261126) |
-| **2026-11-27** | 웹 서버 & 네트워크 | DNS, HTTP/HTTPS, CDN, VPC, 웹서버(Nginx), WAS(FastAPI), DB(PostgreSQL), GET/POST | [`20261127/`](./20261127) |
-| **2026-11-28** | 풀스택 서버 구조 & Claude Code 스킬 | FastAPI+SQLite 풀스택 데모, 서버 계층 구조(Router→Service→Repository→DB), CORS, 인증, Claude Code 스킬 | [`20261128/`](./20261128) |
-| **2026-11-29** | SQLite3 데이터베이스 | db_sample.py (CRUD 실습), cafe_sample.sql (카페 DB 5개 테이블 스키마, PK/FK/CHECK/DEFAULT) | [`20261129/`](./20261129) |
+- **데이터를 믿을 수 있게 만드는 일**에 집중했습니다. 원본은 보존하고, 규칙은 DB 제약조건으로 옮기고, 결과는 테스트로 확인했습니다.
+- **문제를 기록으로 남겼습니다.** 증상·원인·해결·재발 방지를 [트러블슈팅 보고서](20261209_teamproject/docs/03_트러블슈팅보고서.md)로 정리했습니다.
 
 ---
 
-## 📂 2026-11-26: 파이썬 기초문법 & OOP 구조
+## 대표 프로젝트
 
-**폴더:** [`20261126/dungeon_escape/`](./20261126/dungeon_escape)
-
-던전 탈출 게임을 통해 OOP의 4대 요소를 실습한 프로젝트입니다.
-
-### 주요 개념
-| OOP 개념 | 설명 | 적용 파일 |
-|----------|------|----------|
-| **캡슐화** | `__elixir`, `__gold`, `__items` 등 중요 데이터를 private로 감추고 프로퍼티/메서드로만 제어 | `characters/player.py`, `items/inventory.py` |
-| **상속** | `Unit → Character → Warrior/Mage/Archer`, `Unit → Monster → Slime/Goblin/Boss` | `core/unit.py`, `characters/player.py`, `monsters/monster.py` |
-| **오버라이딩** | `attack()`, `skill()`, `use()` 등을 자식 클래스에서 목적에 맞게 재정의 | 여러 모듈 |
-| **다형성** | 객체 종류에 관계없이 동일한 인터페이스(`attack`, `use`)로 호출 | `game/battle.py` |
-| **예외 처리** | 엘릭서 부족, 인벤토리 가득 참 등을 사용자 정의 예외로 처리 | `core/exceptions.py` |
-
-### 실행 방법
-```bash
-cd 20261126/dungeon_escape
-python main.py
-```
-
-### 상세 내용
-[`20261126/README.md`](./20261126/README.md) 참고
+| 프로젝트 | 형태 | 핵심 내용 | 기술 |
+|---|---|---|---|
+| [1. 제주 바다 실시간 현황판](#1-제주-바다-실시간-현황판) | 개인 | 공공 API 13종 수집, 안전 등급 계산, AI 브리핑, 대시보드 | FastAPI, SQLAlchemy, PostgreSQL, Gemini, JavaScript |
+| [2. 청약홈 데이터 파이프라인](#2-청약홈-데이터-파이프라인) | 개인 | API 10개 수집, 원본·정규화 2계층 DB, 제주 vs 전국 분석 | Python, PostgreSQL, matplotlib |
+| [3. 테크마켓 DB 정제·재설계](#3-테크마켓-db-정제재설계) | 개인 작업 + 팀 | 망가진 쇼핑몰 DB 진단, 제약조건 중심 재설계, 리포트 | PostgreSQL, SQL, Python |
+| [4. 커뮤니티 API](#4-커뮤니티-api) | 팀 | 게시글 신고 기능과 마이그레이션 실행기 담당 | FastAPI, psycopg, PostgreSQL |
 
 ---
 
-## 🌐 2026-11-27: 웹 서버 & 네트워크 (GET/POST)
+### 1. 제주 바다 실시간 현황판
 
-**폴더:** [`20261127/`](./20261127)
+> 개인 프로젝트 · 2026.12.11 ~ 12.17 · [프로젝트 폴더](20261209_teamproject/) · [단독 저장소](https://github.com/heybluejourney/ocean_data)
 
-웹사이트에 접속하는 순간부터 화면이 뜨기까지의 네트워크 흐름과 서버 아키텍처를 학습한 날입니다.
-
-### 학습 내용
-- **네트워크 전체 흐름**: 브라우저 → DNS → 방화벽 → 웹서버 → WAS → DB
-- **도메인 → IP 변환**: DNS 서버의 역할
-- **HTTPS & 포트**: 443번 포트, 암호화 통신
-- **CDN**: 정적 파일을 가까이에 캐시하는 배달 거점
-- **VPC & 서브넷**: Public/Private 서브넷 구분, 보안 그룹
-- **리버스 프록시**: 웹서버(Nginx)가 WAS(FastAPI)로 요청 전달
-- **GET/POST**: HTTP 메서드를 통한 데이터 조회 및 전송
-
-### 실습 코드
-| 파일 | 설명 |
-|------|------|
-| [`diagram.py`](./20261127/diagram.py) | Mermaid로 웹 아키텍처 다이어그램 생성 |
-| [`practice.py`](./20261127/practice.py) | 실습 코드 (기본 템플릿) |
-
-### 상세 내용
-[`20261127/README.md`](./20261127/README.md) 참고
-
----
-
-## 🌐 2026-11-28: 풀스택 서버 구조 & Claude Code 스킬
-
-**폴더:** [`20261128/`](./20261128)
-
-### 1교시 — 풀스택 서버 구조 한눈에 보기
-
-FastAPI + SQLite 기반의 풀스택 데모 프로젝트(`demo_fullstack/`)를 통해 화면 → 서버 → DB 전체 흐름을 학습했습니다.
-
-| 단계 | 개념 | 파일 | 역할 |
-|------|------|------|------|
-| ① | 화면 | `frontend/index.html`, `app.js` | 버튼 클릭 → fetch(JSON) → 결과 그리기 |
-| ② | Router | `routers/menus.py`, `auth.py`, `orders.py`, `ai.py` | 요청 받기 (엔드포인트 정의) |
-| ⑦ | 인증 | `deps.py` | 토큰으로 로그인 확인 |
-| ③ | Service | `services/order_service.py`, `auth_service.py` | 비즈니스 규칙 (메뉴 확인, 합계 계산 등) |
-| ④ | Repository | `repositories/menu_repo.py`, `order_repo.py` | **SQL만 여기에 있음** |
-| ⑤ | DB | `db.py` / `cafe.db` (SQLite) | 데이터 저장/조회 |
-| ⑥ | CORS | `main.py` | 다른 포트 간 브라우저 요청 허가/차단 |
-| ⑧ | AI | `services/ai_service.py` | Claude API 호출 (메뉴 추천) |
-
-**요청 흐름 예시 (주문하기):**
-```
-주문 버튼 (app.js)
- → main.py (CORS 확인)
- → routers/orders.py (요청 받기)
- → deps.py (토큰으로 로그인 확인)
- → services/order_service.py (메뉴 존재 확인, 합계 계산)
- → repositories/order_repo.py (INSERT INTO orders)
- → db.py (cafe.db)
- → 응답 JSON → 화면에 "주문 완료"
-```
-
-### 2교시 — Claude Code × VS Code 핵심 정리
-
-VS Code에 Claude Code 확장 설치 및 사용법, 그리고 반복 작업을 프롬프트 파일로 저장해 부르는 **스킬(Skill)** 기능에 대해 학습했습니다.
-
-| 핵심 기능 | 설명 |
-|----------|------|
-| **권한 모드** | Manual (매번 확인), Plan (계획만 수립) |
-| **컨텍스트** | Claude는 "보여 준 코드"만 압니다 (@파일 지정 중요) |
-| **계획 → 변경 확인** | `/plan`으로 계획 받기 → diff 확인 → 수락/거절 |
-| **Rewind** | 잘못 고쳤으면 이전 상태로 되돌리기 |
-| **CLAUDE.md** | 대화마다 항상 읽는 프로젝트 규칙 파일 |
-| **스킬(Skill)** | 자주 쓰는 프롬프트를 `.claude/skills/이름/SKILL.md`에 저장 후 `/이름`으로 호출 |
-
-상세 내용: [`20261128/README.md`](./20261128/README.md)
-
----
-
-## 🗄️ 2026-11-29: SQLite3 데이터베이스
-
-**폴더:** [`20261129/`](./20261129)
-
-오늘은 **SQLite3**로 데이터베이스 언어를 배웠습니다. SQL의 CRUD(생성·조회·수정·삭제)와 테이블 설계(PK, FK, NOT NULL, UNIQUE, CHECK, DEFAULT)를 실습했습니다.
-
-### 실습 파일
-
-| 파일 | 설명 |
-|------|------|
-| [`db_sample.py`](./20261129/db_sample.py) | Python + sqlite3로 DB 연결, 테이블 생성, INSERT/SELECT/UPDATE/DELETE 실습 |
-| [`DB_Test/cafe_sample.sql`](./20261129/DB_Test/cafe_sample.sql) | 카페 DB 샘플 스키마 (5개 테이블 + 예시 데이터) |
-
-### `db_sample.py` 주요 내용
-
-```python
-import sqlite3
-
-conn = sqlite3.connect("test.db")        # DB 연결
-
-# C: 테이블 생성
-conn.execute("""CREATE TABLE menus (
-    id INTEGER PRIMARY KEY,
-    name TEXT NOT NULL, price INTEGER NOT NULL)""")
-conn.commit()
-
-# C: 데이터 삽입
-conn.execute("INSERT INTO menus (name, price) VALUES (?, ?)", ("아메리카노", 4000))
-conn.commit()
-
-# R: 전체 조회
-rows = conn.execute("SELECT * from menus").fetchall()
-
-# U: 수정
-conn.execute("UPDATE menus SET price = ? WHERE name = ?", (3000, "아메리카노"))
-conn.commit()
-
-# D: 삭제
-conn.execute("DELETE FROM menus WHERE id = ?", (1,))
-conn.commit()
-
-conn.close()
-```
-
-### `cafe_sample.sql` — 5개 테이블 구조
-
-| 테이블 | 설명 | 주요 제약조건 |
-|--------|------|--------------|
-| `categories` | 분류 (커피, 차, 에이드, 디저트) | PRIMARY KEY, UNIQUE, NOT NULL |
-| `menus` | 메뉴 (이름, 가격, 칼로리 등) | INTEGER, REAL, TEXT, BLOB, DEFAULT, CHECK, FK |
-| `customers` | 손님 (이름, 이메일, 전화번호, 포인트) | UNIQUE, NULL 허용, TEXT로 날짜 저장 |
-| `orders` | 주문 (손님 1명 → 주문 여러 건, 1:N) | FK, CHECK (상태 값 제한) |
-| `order_items` | 주문 상세 (주문 × 메뉴, 복합 PK) | FK 2개, 복합 PRIMARY KEY, CHECK (수량 1~20) |
-
-상세 내용: 파일을 직접 열어 확인하세요.
-
----
-
-## 🗂 전체 구조
+제주 해안 24곳의 **지금 바다 상태**를 한 화면에 보여 주는 대시보드입니다. 기획, DB, 수집기, API, 화면, 테스트, 문서를 모두 혼자 만들었습니다.
 
 ```
-git-test/
-├── README.md                      # 이 파일 (일별 학습 내용 모음)
-├── 20261126/                      # 11월 26일: 파이썬 기초 & OOP
-│   ├── README.md
-│   └── dungeon_escape/            # 던전 탈출 게임
-├── 20261127/                      # 11월 27일: 웹 서버 & 네트워크
-│   ├── README.md
-│   ├── diagram.py                 # Mermaid 아키텍처 다이어그램
-│   └── practice.py                # 실습 코드
-├── 20261128/                      # 11월 28일: 풀스택 서버 구조 & Claude Code
-│   └── README.md                  # 1교시 풀스택 데모, 2교시 Claude Code 스킬
-└── 20261129/                      # 11월 29일: SQLite3 데이터베이스
-    ├── db_sample.py               # SQLite3 CRUD 실습 (Python)
-    └── DB_Test/
-        └── cafe_sample.sql        # 카페 DB 스키마 (5개 테이블)
+공공 API 13종 → 수집기 → PostgreSQL → 규칙으로 등급 계산 → AI 브리핑 → 대시보드
 ```
 
+**주요 구현**
+
+- 기상청·국립해양조사원·한국천문연구원 등의 데이터를 받고, 오래된 데이터만 골라 다시 수집합니다.
+- `routers → services → repositories → models`로 계층을 나눠 역할을 분리했습니다.
+- 등급(좋음·현장확인필요·위험·금지)은 **AI가 아니라 코드 규칙**이 정합니다. AI는 안내 문장만 쓰고, 실패하면 기본 문장으로 대신합니다.
+- 무료 API 한도를 지키도록 하루 호출·토큰 한도와 문장 재사용 기능을 넣었습니다.
+- pytest 테스트 **196개**를 작성했습니다. AI와 공공 API는 가짜 응답으로 시험합니다.
+
+**문제 해결 사례**
+
+| 문제 | 원인 | 해결 |
+|---|---|---|
+| 해제된 풍랑특보 때문에 애월이 계속 "금지"로 표시됨 | 정규식이 가운뎃점(`·`)까지 특보 이름으로 읽어 "해제"와 이름이 달라짐 | 정규식을 고치고 같은 경우를 테스트에 추가 |
+| 예측 수온·해류 수집에 약 1분 30초(168회 호출) | 화면에 쓰지 않는 격자까지 모두 받음 | 지점 주변만 받아 **50,374행 → 6,942행, 약 44회 호출(약 45초)** 로 축소 |
+| 공공 API가 `429` 오류를 반환 | 여러 관측소를 동시에 호출해 초당 제한에 걸림 | 순차 호출, 0.3초 간격, 재시도 규칙을 공통 도구로 통합 |
+
+문서: [기획설계서](20261209_teamproject/docs/01_기획설계서.md) · [운영가이드](20261209_teamproject/docs/02_운영가이드.md) · [트러블슈팅 보고서](20261209_teamproject/docs/03_트러블슈팅보고서.md)
+
 ---
 
-> 💡 각 날짜 폴더의 상세 내용은 해당 폴더 안의 `README.md` 파일을 참고하세요.
+### 2. 청약홈 데이터 파이프라인
 
+> 개인 실습 · [프로젝트 폴더](20261203/data_pipeline/)
+
+한국부동산원 청약홈 분양정보 API 10개를 PostgreSQL에 적재하고, 분석하기 좋은 구조로 정규화했습니다.
+
+```
+API 10개 → 정제 → 원본 계층(public, 테이블 10개) → 정규화 계층(core, 테이블 13개) → 테스트 → 분석
+```
+
+**주요 구현**
+
+- 공고 6,290건과 주택형 26,664건을 수집하고, 흩어진 공고를 단지 3,646개로 묶었습니다.
+- 이상값은 지우지 않고 `is_valid`로 표시해, 기준이 바뀌어도 다시 수집할 필요가 없게 했습니다.
+- 적재와 정규화를 **한 트랜잭션**으로 묶어, 정규화가 실패하면 적재도 되돌립니다.
+- 건수 보존, 외래키, 업무 규칙을 pytest **200개**로 확인합니다.
+
+**분석 결과**: 제주 아파트의 공고 평균 분양가는 7.39억 원으로 전국(6.01억 원)보다 **22.9%** 높았고, 평당 분양가는 **12.0%** 높았습니다. (공고 수: 전국 2,764건, 제주 61건)
+
+<details>
+<summary>분석 그래프 보기</summary>
+
+![아파트 평균 분양가: 최고·최저 공고와 제주 vs 전국](20261203/data_pipeline/output/price_top_bottom.png)
+
+</details>
+
+문서: [상세 README](20261203/data_pipeline/README.md) · [ERD 검토](20261203/data_pipeline/ERD_REVIEW.md)
 
 ---
+
+### 3. 테크마켓 DB 정제·재설계
+
+> 개인 작업 + 팀 과제 · 2026.12.03 · [개인 작업 폴더](20261203/mission/) · [팀 폴더](20261203/20261203_team/)
+
+기본키가 없는 테이블이 7개이고 외래키가 하나도 없는 쇼핑몰 DB(10개 테이블, 21,611행)를 진단하고 다시 설계했습니다.
+
+```
+원본(읽기 전용) → clean(문제 코드·처리 방향 표시) → core(제약조건을 갖춘 새 구조, 테이블 20개) → 리포트 R1~R7
+```
+
+**주요 구현**
+
+- 비즈니스 규칙 위반을 **86개 항목**으로 나누고, 항목마다 근거 쿼리와 해결 방안을 정리했습니다.
+- 행마다 `OK · FIX · WARN · DROP · HOLD`로 처리 방향을 정해, 빠진 데이터의 이유를 추적할 수 있게 했습니다.
+- 주문 금액 일치, 재고, 상태 변경 같은 규칙을 제약조건과 트리거로 DB가 직접 지키게 했습니다.
+- pytest **269개**로 정제 함수, 데이터 보존, 규칙 강제, **원본이 바뀌지 않았는지**를 확인합니다.
+
+**판단한 점**: 주문 3,000건 중 규칙을 지키는 370건만 이관하고, 결제 누락이나 금액 불일치가 있는 주문은 보류했습니다. 추측으로 고치면 매출 숫자를 믿을 수 없게 되기 때문입니다.
+
+**팀에서 맡은 일**: 문제점 보고서, ERD 검토, 정제·이관 SQL, 리포트를 제 안으로 작성해 팀 저장소에 제출했습니다(`*_gina.md`, `sql/`). 최종 발표자료는 다른 팀원의 안을 채택했습니다.
+
+문서: [문제점 보고서](20261203/mission/docs/1_문제점_보고서.md) · [ERD 검토](20261203/mission/docs/2_ERD_REVIEW.md) · [리포트 결과](20261203/mission/docs/4_리포트_결과.md)
+
+---
+
+### 4. 커뮤니티 API
+
+> 팀 프로젝트 · 2026.12.04 · [프로젝트 폴더](20261204/20261204_team/community3/)
+
+유저·게시물·댓글로 이루어진 커뮤니티 DB에 팀원들이 기능을 하나씩 맡아 추가하고 Git으로 합쳤습니다.
+
+**제가 맡은 부분**
+
+- **게시글 신고 기능**: 신고 항목 6종과 신고 테이블을 설계하고 API를 구현했습니다. 같은 사람이 같은 글을 두 번 신고할 수 없도록 `UNIQUE` 제약을 걸었습니다.
+- **마이그레이션 실행기**: 기존 데이터를 유지하면서 아직 적용하지 않은 SQL만 순서대로 적용합니다. 적용 이력을 남기므로 여러 번 실행해도 안전합니다.
+- 추가한 기능의 API 테스트와 검산 항목, 문서를 함께 작성했습니다.
+
+팀원 담당: 기본 시드·API, 좋아요, 성별 컬럼, 게시글 카테고리, 댓글 숨김, 브랜치 통합, DB 사고 복구 연습
+
+---
+
+## 기술 스택
+
+| 구분 | 사용한 기술 |
+|---|---|
+| 언어 | Python, SQL, JavaScript, HTML/CSS |
+| 백엔드 | FastAPI, Pydantic, SQLAlchemy 2.x, Uvicorn |
+| 데이터베이스 | PostgreSQL, SQLite, psycopg 3 |
+| 데이터 수집·분석 | requests, BeautifulSoup, Selenium, matplotlib |
+| AI | Google Gemini API, Claude API |
+| 테스트 | pytest |
+| 도구 | Git, GitHub, VS Code, Claude Code |
+
+---
+
+## 학습 기록
+
+| 날짜 | 주제 | 내용 |
+|---|---|---|
+| [11.26](20261126/) | 파이썬 기초와 OOP | 던전 탈출 게임으로 캡슐화·상속·다형성·예외 처리 실습 |
+| [11.27](20261127/) | 웹 서버와 인증 | DNS·HTTPS·리버스 프록시, 세션·쿠키·토큰, XSS |
+| [11.28](20261128/) | 풀스택 구조 | FastAPI + SQLite 카페 주문 데모, 계층 구조, CORS, AI 메뉴 추천 |
+| [11.29](20261129/) | SQLite | CRUD, 기본키·외래키·CHECK 제약 |
+| [12.02](20261202/) | PostgreSQL | psycopg 연결, 여러 테이블 조회, 서브쿼리 |
+| [12.03](20261203/) | 크롤링과 데이터 파이프라인 | requests·bs4·Selenium 수집, SQL 인젝션 방어, DB 적재 |
+| [12.04](20261204/) | ORM과 백업 | SQLAlchemy 커뮤니티 API, N+1 해결, 비밀번호 해시, 자동 백업 |
+| [12.07](20261207/) | DB 성능 최적화 | 인덱싱, 캐싱, 수직·수평 확장, 느린 쿼리 개선 과제 |
+| [12.08](20261208/) | Pydantic | 데이터 검증 개념 정리 |
+
+---
+
+## 실행 방법
+
+프로젝트마다 필요한 라이브러리와 DB가 다르므로, 각 폴더의 README를 따라 주세요. 대표 프로젝트인 제주 바다 현황판은 다음과 같이 실행합니다. (Windows PowerShell, PostgreSQL 필요)
+
+```powershell
+git clone https://github.com/heybluejourney/AX-fullstack.git
+cd AX-fullstack\20261209_teamproject
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r backend\requirements.txt
+copy .env.example .env                  # DB 주소와 API 키를 채웁니다
+
+cd backend
+python -m app.core.init_db              # 테이블 만들기 (처음 한 번)
+uvicorn app.main:app --reload           # http://localhost:8000
+```
+
+DB와 계정을 만드는 방법은 [main_db_setup.md](20261209_teamproject/main_db_setup.md)에 있습니다.

@@ -1,0 +1,11 @@
+metric,label,value
+source_rows,원본 행 수 (10개 테이블),21611
+problem_types,규칙 위반 항목 수,86
+problem_rows,위반 행 합계 (중복 포함),27707
+orders_source,원본 주문,3000
+orders_core,이관한 주문,370
+rejected_rows,clean 에 넣지 못한 행 (rejected),3372
+core_tables,새 스키마 테이블 수,20
+tests_passed,통과한 테스트,269
+tests_failed,실패한 테스트,0
+tests_warnings,경고 (의도한 처리 표시),6

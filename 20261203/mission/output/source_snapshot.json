@@ -1,0 +1,42 @@
+{
+  "category": {
+    "rows": 31,
+    "md5": "c3b23392c12e641d965189b22c1adf70"
+  },
+  "member": {
+    "rows": 500,
+    "md5": "d55865f74bf31b1a9a422a194271d976"
+  },
+  "product": {
+    "rows": 300,
+    "md5": "19688341fbe10969a69af92fe39cbbb5"
+  },
+  "coupon": {
+    "rows": 50,
+    "md5": "23d2921dd5ad03aa5a631d7fee9b1ab9"
+  },
+  "orders": {
+    "rows": 3000,
+    "md5": "603762fadfa4347503970b0b1862be63"
+  },
+  "order_detail": {
+    "rows": 8870,
+    "md5": "251e51ab723a34c5bd10b36df1807427"
+  },
+  "payment": {
+    "rows": 3220,
+    "md5": "f7c9439d9bd0e5a19d6533458e372e23"
+  },
+  "delivery": {
+    "rows": 2790,
+    "md5": "ee123c8d8a7544a33af4100f4788dee9"
+  },
+  "review": {
+    "rows": 1500,
+    "md5": "eea373dcbe8271113e0abd5c063335e5"
+  },
+  "cart": {
+    "rows": 1350,
+    "md5": "15ac8ff83043c43ce0c73549e2466154"
+  }
+}

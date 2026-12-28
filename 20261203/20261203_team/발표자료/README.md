@@ -3,7 +3,7 @@
 ## 선정 덱
 - 제작자: 김현빈
 - 제목: 테크마켓 DB 진단·재설계·이관 발표 (16장, PostgreSQL 기준)
-- 링크: https://claude.ai/artifact/PxC28NLvTgyM2EGXQGrEjB?sk=zcEdob-Pn-AFHqIXCCg4SQ
+- 링크: (공유 링크 비공개)
 - 아티팩트 슬러그: b9ddbfb3-b3a0-4569-b895-911a6644ab5a (버전 1796284792-dd32)
 
 ## 슬라이드 목록 (발표 순서)
